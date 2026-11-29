@@ -28,6 +28,8 @@ object Stempel {
         }
         val changed = store.state != state
         store.state = state
+        // Neu eingeloggt: neue Abwandlung des Hintergrunds (gesetzt unten von Wallpapers.apply).
+        if (changed && state == StempelState.EINGELOGGT) runCatching { Wallpapers.newVariant(ctx) }
         if (state == StempelState.NICHT_EINGELOGGT) {
             runCatching { Notifier.show(ctx) }
         } else {

@@ -103,6 +103,19 @@ mit `zeus`/`isgus` stehen oben) – nicht raten und nicht fest eintragen.
   an der Gebäudeaußenseite aufgeladen. Kein eigener Zeitplan (erster Entwurf mit eigener Uhrzeit
   war nicht gewünscht). Antippen/Wegwischen schließt sie; abschaltbar über
   `Config.transponderOn`. Auf dem Gerät noch nicht getestet.
+- **Abwechslung „Eingeloggt“ (Wunsch des Nutzers, 2026-11-29)**: Ausloggen mehrmals vergessen,
+  weil man sich an den grünen Hintergrund gewöhnt. `WallpaperVariant.kt` (rein,
+  `WallpaperVariantTest`): aus `Store.variantSeed` Text (feste Liste + „EINGELOGGT SEIT H:mm“),
+  Grünton (±15°, Verlauf), Größe, Lage, Drehung ±8°. **Text darf nie abgeschnitten werden** –
+  `layout` rechnet mit der echten Messung (`Paint.measureText`) und dem gedrehten Rechteck, der
+  Test prüft alle Ecken; Kontrast zu Weiß nie schlechter als die gewählte Farbe (min. 4,5).
+  Neuer Seed bei jedem Einloggen (`setState`) und alle 30 Min per ungenauem Alarm
+  (`Scheduler.ACTION_VARY` → `Wallpapers.vary`, nicht protokolliert), nur solange `EINGELOGGT`
+  und ein erzeugtes Bild im Spiel ist (`Wallpapers.varies`). `Wallpapers.apply`/`vary` sind
+  `@Synchronized`, damit ein Wechsel ein gleichzeitiges Ausloggen nicht überschreibt.
+  Abschaltbar (`Config.varyIn`). Nicht gewünscht: Wechsel bei jedem Entsperren
+  (bräuchte Vordergrund-Dienst mit Dauer-Meldung), Steigerung im Tagesverlauf, Abwechslung beim
+  roten „Nicht eingeloggt“. Auf dem Gerät noch nicht getestet.
 - Prüfliste (`Reliability.kt`): neue Voraussetzungen dort ergänzen.
 - **Akzentfarbe im Kartei Launcher (Wunsch des Nutzers, 2026-11-12, umgesetzt)**: die Stempelkarte
   nutzt die *offene* Schnittstelle des eigenen Launchers (`Blaintino/Launcher`, `SCHNITTSTELLE.md`
