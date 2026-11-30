@@ -14,6 +14,10 @@ object Scheduler {
     const val ACTION_START = "de.fhstempelkarte.WINDOW_START"
     const val ACTION_END = "de.fhstempelkarte.WINDOW_END"
     const val ACTION_POLL = "de.fhstempelkarte.WINDOW_POLL"
+    const val ACTION_VARY = "de.fhstempelkarte.VARY"
+
+    /** Abstand der Wechsel des „Eingeloggt“-Hintergrunds ([WallpaperVariant]). */
+    private const val VARY_MS = 30 * 60_000L
 
     /** Im Fenster zusätzlich selbst nachsehen – Alarme kommen auch bei strengem Akku-Sparen am zuverlässigsten an. */
     private const val POLL_MS = 5 * 60_000L
@@ -83,6 +87,8 @@ object Scheduler {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end.toInstant().toEpochMilli(), endPi)
         }
 
+        planVary(ctx, store, am)
+
         val currentEnd = if (valid) TimeWindow.currentEnd(now, cfg) else null
         val detect = currentEnd != null &&
             StateLogic.shouldTrigger(store.state, store.lastTriggerDay, now, cfg)
@@ -113,5 +119,26 @@ object Scheduler {
             }
         }
         return detect
+    }
+
+    /**
+     * Solange eingeloggt (und abwandelbar): alle [VARY_MS] einen neuen Hintergrund. Ungenau
+     * (`setAndAllowWhileIdle`), auf die Minute kommt es nicht an. Ein schon geplanter Wechsel
+     * bleibt stehen, damit häufiges Neuplanen (App-Start) ihn nicht immer weiter aufschiebt.
+     */
+    private fun planVary(ctx: Context, store: Store, am: AlarmManager) {
+        val pi = pi(ctx, ACTION_VARY, 4)
+        if (store.state == StempelState.EINGELOGGT && Wallpapers.varies(ctx, store.config)) {
+            val now = System.currentTimeMillis()
+            var next = store.nextVary
+            if (next <= now || next > now + VARY_MS) {
+                next = now + VARY_MS
+                store.nextVary = next
+            }
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi)
+        } else {
+            am.cancel(pi)
+            if (store.nextVary != 0L) store.nextVary = 0
+        }
     }
 }

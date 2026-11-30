@@ -32,6 +32,11 @@ dein eigenes Bild zurück. Alles lokal: keine Google-Dienste, kein Netzwerk, kei
   Bild). Für Start- und/oder Sperrbildschirm, auf Wunsch mit eigenem Bild bzw. eigener Farbe
   für den Sperrbildschirm (sonst wie Startbildschirm). Änderungen am gerade aktiven Zustand
   werden sofort übernommen.
+- **Abwechslung beim „Eingeloggt“-Hintergrund** (abschaltbar): damit man sich nicht an das
+  Grün gewöhnt, kommt bei jedem Einloggen und danach etwa alle 30 Minuten ein neues Bild –
+  wechselnder Text (z. B. „Schon ausgeloggt?“, „Eingeloggt seit 7:42“), Grünton/Verlauf,
+  Größe, Lage und leichte Schräge. Der Text wird nie abgeschnitten (Test). Nur bei Farbe, ein
+  eigenes Bild bleibt, wie es ist.
 - **Akzentfarbe im Kartei Launcher** (eigener Launcher, optional): je Zustand eine frei
   gewählte Farbe für *Nicht eingeloggt* und *Eingeloggt*; bei *Neutral* gilt dort wieder die
   eigene Farbe. Den Launcher **vor** dieser App installieren/aktualisieren.
@@ -86,6 +91,7 @@ gleichnamigen Secrets (`ANDROID_KEYSTORE_BASE64` statt Pfad). Derselbe Schlüsse
 | `StateLogic.kt` | Zustände und Auslöse-Regel (rein, getestet) |
 | `Ssid.kt` | SSID-Vergleich (rein, getestet) |
 | `WallpaperLayout.kt` | Textanordnung der erzeugten Bilder (rein, getestet) |
+| `WallpaperVariant.kt` | Zufällige Abwandlung „Eingeloggt“: Text, Farbton, Anordnung (rein, getestet) |
 | `WallpaperPlan.kt` | Welcher Hintergrund auf Start-/Sperrbildschirm (rein, getestet) |
 | `Stempel.kt` | `setState` – einziger Ort für Zustandswechsel |
 | `Scheduler.kt` | Alarme für Fensterbeginn/-ende, startet/stoppt Erkennung |

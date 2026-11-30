@@ -468,6 +468,17 @@ private fun WallpaperCard(cfg: Config, hasOriginal: Boolean, save: ((Config) -> 
             Checkbox(cfg.onLock, { v -> save { it.copy(onLock = v) } })
             Text("Sperrbildschirm")
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(cfg.varyIn, { v ->
+                save { it.copy(varyIn = v) } // plant auch den Wechsel-Alarm neu
+                changed(StempelState.EINGELOGGT)
+            })
+            Text(
+                "„Eingeloggt“ abwechseln: alle 30 Min neuer Text, Farbton und Anordnung, " +
+                    "damit man sich nicht daran gewöhnt (nur bei Farbe, nicht bei eigenem Bild).",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
 
         listOfNotNull(Screen.HOME.takeIf { cfg.onHome }, Screen.LOCK.takeIf { cfg.onLock }).forEach { screen ->
             Text(screen.label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))

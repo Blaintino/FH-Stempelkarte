@@ -29,9 +29,16 @@ class WindowReceiver : BroadcastReceiver() {
         val source = when (intent.action) {
             Scheduler.ACTION_START -> "Alarm Fensterbeginn"
             Scheduler.ACTION_END -> "Alarm Fensterende"
+            Scheduler.ACTION_VARY -> "Alarm Hintergrund-Wechsel"
             else -> "Alarm 5-Min-Prüfung"
         }
-        if (intent.action != Scheduler.ACTION_POLL) EventLog.add(ctx, source)
+        if (intent.action == Scheduler.ACTION_VARY) {
+            // Nicht protokollieren: alle 30 Min würde das Protokoll sonst schnell verdrängt.
+            Store(ctx).nextVary = 0
+            runCatching { Wallpapers.vary(ctx) }
+        } else if (intent.action != Scheduler.ACTION_POLL) {
+            EventLog.add(ctx, source)
+        }
         if (Scheduler.planAll(ctx)) Detector.checkNow(ctx, source)
     }
 }

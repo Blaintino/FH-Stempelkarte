@@ -29,6 +29,8 @@ data class Config(
     val karteiIn: Int = KARTEI_IN,
     /** Zweite Meldung „Transponder aufladen“ beim Auslösen ([Transponder]). */
     val transponderOn: Boolean = true,
+    /** Erzeugten „Eingeloggt“-Hintergrund regelmäßig abwandeln ([WallpaperVariant]). */
+    val varyIn: Boolean = true,
 ) {
     val hasLocation get() = lat != null && lon != null
 
@@ -105,6 +107,16 @@ class Store(ctx: Context) {
         get() = p.getLong("plannedStart", 0)
         set(v) = put { putLong("plannedStart", v) }
 
+    /** Seed der aktuellen Abwandlung des „Eingeloggt“-Hintergrunds ([WallpaperVariant]). */
+    var variantSeed: Long
+        get() = p.getLong("variantSeed", 0)
+        set(v) = put { putLong("variantSeed", v) }
+
+    /** Geplanter nächster Wechsel der Abwandlung (ms, 0 = keiner). */
+    var nextVary: Long
+        get() = p.getLong("nextVary", 0)
+        set(v) = put { putLong("nextVary", v) }
+
     var config: Config
         get() = Config(
             window = WindowConfig(
@@ -129,6 +141,7 @@ class Store(ctx: Context) {
             karteiOut = p.getInt("karteiOut", Config.KARTEI_OUT),
             karteiIn = p.getInt("karteiIn", Config.KARTEI_IN),
             transponderOn = p.getBoolean("transponderOn", true),
+            varyIn = p.getBoolean("varyIn", true),
         )
         set(c) = put {
             putInt("start", c.window.startMinute)
@@ -151,6 +164,7 @@ class Store(ctx: Context) {
             putInt("karteiOut", c.karteiOut)
             putInt("karteiIn", c.karteiIn)
             putBoolean("transponderOn", c.transponderOn)
+            putBoolean("varyIn", c.varyIn)
         }
 
     fun update(change: (Config) -> Config) {
