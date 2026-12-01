@@ -119,14 +119,14 @@ class Store(ctx: Context) {
         get() = p.getLong("nextVary", 0)
         set(v) = put { putLong("nextVary", v) }
 
-    /** Mittelpunkt der Ausloggen-Erinnerung; [provisional] = FH-Standort, bis eine Messung kommt. */
-    data class LeaveAnchor(val lat: Double, val lon: Double, val radiusM: Int, val provisional: Boolean)
+    /** Mittelpunkt der Ausloggen-Erinnerung (Ort des Einloggens). */
+    data class LeaveAnchor(val lat: Double, val lon: Double, val radiusM: Int)
 
     var leaveAnchor: LeaveAnchor?
         get() {
             val lat = p.getString("leaveLat", null)?.toDoubleOrNull() ?: return null
             val lon = p.getString("leaveLon", null)?.toDoubleOrNull() ?: return null
-            return LeaveAnchor(lat, lon, p.getInt("leaveRadius", 200), p.getBoolean("leaveProvisional", false))
+            return LeaveAnchor(lat, lon, p.getInt("leaveRadius", 200))
         }
         set(v) = put {
             if (v == null) {
@@ -136,7 +136,6 @@ class Store(ctx: Context) {
                 putString("leaveLat", v.lat.toString())
                 putString("leaveLon", v.lon.toString())
                 putInt("leaveRadius", v.radiusM)
-                putBoolean("leaveProvisional", v.provisional)
             }
         }
 

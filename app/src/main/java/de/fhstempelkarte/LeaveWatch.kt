@@ -20,8 +20,9 @@ import kotlin.concurrent.thread
 
 /**
  * Ausloggen-Erinnerung (Wunsch des Nutzers, 2026-12-01, zum Ausprobieren; abschaltbar über
- * [Config.leaveOn]). Beim Einloggen wird der Ort gemerkt (frischer Standort, sonst vorläufig der
- * FH-Standort, bis eine Messung kommt). Darum ein Geofence (`addProximityAlert`, ohne
+ * [Config.leaveOn]). Beim Einloggen wird der Ort gemerkt – wo auch immer, FH oder Homeoffice:
+ * frischer Standort, sonst die erste brauchbare Messung danach (bewusst **kein** Rückfall auf den
+ * FH-Standort: zuhause eingeloggt wäre man sonst sofort „weg“). Darum ein Geofence (`addProximityAlert`, ohne
  * Google-Dienste) und als Rückfall alle 15 Min eine Messung per Alarm. Wer sicher draußen ist
  * ([LeaveLogic.isAway]) und noch eingeloggt, bekommt **eine** Meldung; danach ruht alles bis zum
  * nächsten Einloggen. Beim Ausloggen verschwindet die Meldung.
@@ -64,16 +65,15 @@ object LeaveWatch {
         if (!cfg.leaveOn || !Detector.hasFineLocation(ctx)) return
         val fresh = Detector.lastFreshLocation(ctx, FRESH_MS)?.toFix()
         if (fresh != null && LeaveLogic.usableAsAnchor(fresh)) {
-            setAnchor(ctx, store, fresh, provisional = false, "Einlogg-Ort")
-            return
+            setAnchor(ctx, store, fresh, "Einlogg-Ort")
+        } else {
+            requestFix(ctx)
         }
-        if (cfg.hasLocation) setAnchor(ctx, store, LeaveLogic.Fix(cfg.lat!!, cfg.lon!!, 0f), provisional = true, "FH-Standort (vorläufig)")
-        requestFix(ctx)
     }
 
-    private fun setAnchor(ctx: Context, store: Store, fix: LeaveLogic.Fix, provisional: Boolean, what: String) {
+    private fun setAnchor(ctx: Context, store: Store, fix: LeaveLogic.Fix, what: String) {
         val r = LeaveLogic.radius(store.config.radiusM, fix.accuracy)
-        store.leaveAnchor = Store.LeaveAnchor(fix.lat, fix.lon, r, provisional)
+        store.leaveAnchor = Store.LeaveAnchor(fix.lat, fix.lon, r)
         EventLog.add(ctx, "Ausloggen-Erinnerung: Mittelpunkt $what, Radius $r m")
     }
 
@@ -151,7 +151,7 @@ object LeaveWatch {
         Scheduler.planAll(ctx)
     }
 
-    /** Eine Messung ist da: Mittelpunkt festlegen (falls noch offen/vorläufig) oder prüfen. */
+    /** Eine Messung ist da: Mittelpunkt festlegen (falls noch offen) oder prüfen. */
     fun onFix(ctx: Context, loc: Location, source: String = "Messung") {
         val lm = ctx.getSystemService(LocationManager::class.java)
         runCatching { lm.removeUpdates(fixPi(ctx)) }
@@ -159,15 +159,13 @@ object LeaveWatch {
         if (!watching(store)) return
         val fix = loc.toFix()
         val a = store.leaveAnchor
-        if (a == null || a.provisional) {
-            if (LeaveLogic.usableAsAnchor(fix)) {
-                setAnchor(ctx, store, fix, provisional = false, "Einlogg-Ort (${loc.provider})")
-                Scheduler.planAll(ctx)
-                return
-            }
-        }
         if (a == null) {
-            EventLog.add(ctx, "Ausloggen-Erinnerung: Standort zu ungenau (±${fix.accuracy.toInt()} m), warte")
+            if (LeaveLogic.usableAsAnchor(fix)) {
+                setAnchor(ctx, store, fix, "Einlogg-Ort (${loc.provider})")
+                Scheduler.planAll(ctx)
+            } else {
+                EventLog.add(ctx, "Ausloggen-Erinnerung: Standort zu ungenau (±${fix.accuracy.toInt()} m), warte")
+            }
             return
         }
         val d = LeaveLogic.distance(a.lat, a.lon, fix.lat, fix.lon)

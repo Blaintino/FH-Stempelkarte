@@ -329,7 +329,7 @@ private fun LeaveCard(cfg: Config, save: ((Config) -> Config) -> Unit) {
     SectionCard("Ausloggen-Erinnerung") {
         EnableRow("Meldung beim Verlassen des Einlogg-Orts", cfg.leaveOn) { v -> save { it.copy(leaveOn = v) } }
         Text(
-            "Beim Einloggen merkt sich die App, wo du bist (sonst vorläufig den FH-Standort). " +
+            "Beim Einloggen merkt sich die App, wo du bist – FH oder Homeoffice. " +
                 "Verlässt du diesen Ort (FH-Radius, mind. 150 m) und bist noch eingeloggt, kommt " +
                 "einmal eine Meldung. Erkennung per Geofence, dazu alle 15 Minuten eine Messung. " +
                 "Braucht Standort „Immer erlauben“.",

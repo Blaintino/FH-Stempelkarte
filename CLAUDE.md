@@ -120,9 +120,9 @@ mit `zeus`/`isgus` stehen oben) – nicht raten und nicht fest eintragen.
   roten „Nicht eingeloggt“. Auf dem Gerät noch nicht getestet.
 - **Ausloggen-Erinnerung (Wunsch des Nutzers, 2026-12-01, zum Ausprobieren)**: `LeaveWatch.kt`
   (+ reine Regeln `LeaveLogic.kt`, `LeaveLogicTest`). Beim echten Wechsel nach `EINGELOGGT`
-  (`setState` → `onLogin`, vor `planAll`) wird der Ort gemerkt: frischer Standort (≤ 2 Min,
-  ±300 m), sonst vorläufig der FH-Standort und eine Messung angefordert, deren erste brauchbare
-  ihn ersetzt. Radius = FH-Radius (mind. 150 m) + Ungenauigkeit des Mittelpunkts. Geofence
+  (`setState` → `onLogin`, vor `planAll`) wird der Ort gemerkt – auch im Homeoffice (Wunsch
+  des Nutzers): frischer Standort (≤ 2 Min, ±300 m), sonst die erste brauchbare angeforderte
+  Messung. **Kein** Rückfall auf den FH-Standort (zuhause eingeloggt wäre man sonst sofort weg). Radius = FH-Radius (mind. 150 m) + Ungenauigkeit des Mittelpunkts. Geofence
   (`addProximityAlert`, nur neu angemeldet bei neuem Mittelpunkt/Systemstart, `Store.leaveProxKey`)
   plus ungenauer Prüf-Alarm alle 15 Min (`LeaveWatch.ACTION_POLL`), beide über `LeaveReceiver`;
   Geofence-„verlassen“ wird mit einer Messung bestätigt. Weg nur, wenn `Entfernung − Genauigkeit >
