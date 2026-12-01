@@ -123,6 +123,11 @@
             android:name=".TransponderReceiver"
             android:exported="false" />
 
+        <!-- Ausloggen-Erinnerung: Geofence, Messung, 15-Min-Prüfung. -->
+        <receiver
+            android:name=".LeaveReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".BootReceiver"
             android:exported="true">

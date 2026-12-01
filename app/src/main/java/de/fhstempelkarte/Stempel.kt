@@ -30,6 +30,12 @@ object Stempel {
         store.state = state
         // Neu eingeloggt: neue Abwandlung des Hintergrunds (gesetzt unten von Wallpapers.apply).
         if (changed && state == StempelState.EINGELOGGT) runCatching { Wallpapers.newVariant(ctx) }
+        // Ausloggen-Erinnerung: Ort merken (vor planAll, das den Geofence anmeldet); sonst Meldung weg.
+        if (changed && state == StempelState.EINGELOGGT) {
+            runCatching { LeaveWatch.onLogin(ctx) }
+        } else if (state != StempelState.EINGELOGGT) {
+            runCatching { LeaveWatch.cancelNotification(ctx) }
+        }
         if (state == StempelState.NICHT_EINGELOGGT) {
             runCatching { Notifier.show(ctx) }
         } else {

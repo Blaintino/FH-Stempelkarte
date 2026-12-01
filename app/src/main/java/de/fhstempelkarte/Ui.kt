@@ -218,6 +218,7 @@ private fun MainScreen(tick: Int, padding: PaddingValues, onChecks: () -> Unit) 
         item { LocationCard(cfg, ::save) }
         item { WifiCard(cfg, ::save) }
         item { TransponderCard(cfg, ::save) }
+        item { LeaveCard(cfg, ::save) }
         item {
             SectionCard("ZEUS-App") {
                 val label = remember(cfg.zeusPackage) { Zeus.label(ctx, cfg.zeusPackage) }
@@ -319,6 +320,22 @@ private fun TransponderCard(cfg: Config, save: ((Config) -> Config) -> Unit) {
             style = MaterialTheme.typography.bodySmall,
         )
         TextButton(onClick = { AppScope.launch { Transponder.show(ctx) } }) { Text("Meldung testen") }
+    }
+}
+
+@Composable
+private fun LeaveCard(cfg: Config, save: ((Config) -> Config) -> Unit) {
+    val ctx = LocalContext.current
+    SectionCard("Ausloggen-Erinnerung") {
+        EnableRow("Meldung beim Verlassen des Einlogg-Orts", cfg.leaveOn) { v -> save { it.copy(leaveOn = v) } }
+        Text(
+            "Beim Einloggen merkt sich die App, wo du bist (sonst vorläufig den FH-Standort). " +
+                "Verlässt du diesen Ort (FH-Radius, mind. 150 m) und bist noch eingeloggt, kommt " +
+                "einmal eine Meldung. Erkennung per Geofence, dazu alle 15 Minuten eine Messung. " +
+                "Braucht Standort „Immer erlauben“.",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        TextButton(onClick = { AppScope.launch { LeaveWatch.show(ctx) } }) { Text("Meldung testen") }
     }
 }
 

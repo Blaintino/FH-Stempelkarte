@@ -31,6 +31,8 @@ data class Config(
     val transponderOn: Boolean = true,
     /** Erzeugten „Eingeloggt“-Hintergrund regelmäßig abwandeln ([WallpaperVariant]). */
     val varyIn: Boolean = true,
+    /** Ausloggen-Erinnerung beim Verlassen des Einlogg-Orts ([LeaveWatch]). */
+    val leaveOn: Boolean = true,
 ) {
     val hasLocation get() = lat != null && lon != null
 
@@ -117,6 +119,42 @@ class Store(ctx: Context) {
         get() = p.getLong("nextVary", 0)
         set(v) = put { putLong("nextVary", v) }
 
+    /** Mittelpunkt der Ausloggen-Erinnerung; [provisional] = FH-Standort, bis eine Messung kommt. */
+    data class LeaveAnchor(val lat: Double, val lon: Double, val radiusM: Int, val provisional: Boolean)
+
+    var leaveAnchor: LeaveAnchor?
+        get() {
+            val lat = p.getString("leaveLat", null)?.toDoubleOrNull() ?: return null
+            val lon = p.getString("leaveLon", null)?.toDoubleOrNull() ?: return null
+            return LeaveAnchor(lat, lon, p.getInt("leaveRadius", 200), p.getBoolean("leaveProvisional", false))
+        }
+        set(v) = put {
+            if (v == null) {
+                remove("leaveLat")
+                remove("leaveLon")
+            } else {
+                putString("leaveLat", v.lat.toString())
+                putString("leaveLon", v.lon.toString())
+                putInt("leaveRadius", v.radiusM)
+                putBoolean("leaveProvisional", v.provisional)
+            }
+        }
+
+    /** Ausloggen-Meldung für diese Sitzung schon gezeigt. */
+    var leaveWarned: Boolean
+        get() = p.getBoolean("leaveWarned", false)
+        set(v) = put { putBoolean("leaveWarned", v) }
+
+    /** Nächster Prüf-Alarm der Ausloggen-Erinnerung (ms, 0 = keiner). */
+    var nextLeavePoll: Long
+        get() = p.getLong("nextLeavePoll", 0)
+        set(v) = put { putLong("nextLeavePoll", v) }
+
+    /** Wofür der Geofence angemeldet ist (Mittelpunkt + Systemstart), null = nicht angemeldet. */
+    var leaveProxKey: String?
+        get() = p.getString("leaveProxKey", null)
+        set(v) = put { putString("leaveProxKey", v) }
+
     var config: Config
         get() = Config(
             window = WindowConfig(
@@ -142,6 +180,7 @@ class Store(ctx: Context) {
             karteiIn = p.getInt("karteiIn", Config.KARTEI_IN),
             transponderOn = p.getBoolean("transponderOn", true),
             varyIn = p.getBoolean("varyIn", true),
+            leaveOn = p.getBoolean("leaveOn", true),
         )
         set(c) = put {
             putInt("start", c.window.startMinute)
@@ -165,6 +204,7 @@ class Store(ctx: Context) {
             putInt("karteiIn", c.karteiIn)
             putBoolean("transponderOn", c.transponderOn)
             putBoolean("varyIn", c.varyIn)
+            putBoolean("leaveOn", c.leaveOn)
         }
 
     fun update(change: (Config) -> Config) {
