@@ -92,6 +92,20 @@ object Reliability {
             }
         }
 
+        if (cfg.leaveOn) {
+            LeaveWatch.ensureChannel(ctx)
+            val lc = ctx.getSystemService(NotificationManager::class.java).getNotificationChannel(LeaveWatch.CHANNEL)
+            list += Check(
+                "Meldung „Noch eingeloggt“ erlaubt",
+                NotificationManagerCompat.from(ctx).areNotificationsEnabled() &&
+                    (lc == null || lc.importance != NotificationManager.IMPORTANCE_NONE),
+                "Eigener Benachrichtigungskanal für die Ausloggen-Erinnerung.",
+                "Einstellungen öffnen",
+            ) {
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, it.packageName)
+            }
+        }
+
         if (Build.VERSION.SDK_INT >= 31) {
             list += Check(
                 "Exakte Wecker-Alarme",
@@ -113,7 +127,8 @@ object Reliability {
             list += Check(
                 "Standort: „Immer erlauben“",
                 Detector.hasBackgroundLocation(ctx),
-                "Die Erkennung läuft morgens im Hintergrund. Erst „Standort: genau“ erlauben, " +
+                "Die Erkennung läuft morgens im Hintergrund (und die Ausloggen-Erinnerung, solange du " +
+                    "eingeloggt bist). Erst „Standort: genau“ erlauben, " +
                     "dann hier „Immer erlauben“ wählen.",
                 "Erlauben",
                 permission = arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),

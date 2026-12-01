@@ -24,8 +24,11 @@ dein eigenes Bild zurück. Alles lokal: keine Google-Dienste, kein Netzwerk, kei
   direkt). Dort gibt es dieselben Knöpfe noch einmal ohne ZEUS-Start.
 - **Widget** für den Startbildschirm: Farbe zeigt den Zustand, *Einloggen* / *Ausloggen*
   wirken sofort (ohne Auswahl) und öffnen danach ZEUS. Tipp auf den Zustand öffnet die Auswahl.
-- **Keine Erinnerung zum Abmelden**: Der grüne Hintergrund ist die Erinnerung. *Eingeloggt*
-  bleibt über Nacht, bis du abmeldest; solange wird morgens nichts ausgelöst.
+- **Ausloggen-Erinnerung** (zum Ausprobieren, abschaltbar): Beim Einloggen merkt sich die App
+  den Ort. Verlässt du ihn, während du noch eingeloggt bist, kommt einmal die Meldung „Noch
+  eingeloggt“ (Geofence, dazu alle 15 Minuten eine Messung). Sonst ist der grüne Hintergrund
+  die Erinnerung. *Eingeloggt* bleibt über Nacht, bis du abmeldest; solange wird morgens nichts
+  ausgelöst.
 - **Drei Hintergründe** in den Einstellungen, jeweils mit Vorschau: *Normal* (dein eigenes
   Bild, einmal auswählen – Android lässt Apps den aktuellen Hintergrund nicht zuverlässig
   auslesen), *Einloggen-Erinnerung* und *Eingeloggt* (Farbe mit großem Text oder eigenes
@@ -99,6 +102,7 @@ gleichnamigen Secrets (`ANDROID_KEYSTORE_BASE64` statt Pfad). Derselbe Schlüsse
 | `Receivers.kt` | Fenster-, Erkennungs- und Boot-Receiver |
 | `Wallpapers.kt` | Hintergrund setzen, Bilder erzeugen/importieren |
 | `Notifier.kt` | Meldung „Einstempeln nicht vergessen“ |
+| `LeaveWatch.kt`, `LeaveLogic.kt` | Ausloggen-Erinnerung beim Verlassen des Einlogg-Orts (Regeln rein, getestet) |
 | `Transponder.kt` | Erinnerung „Transponder aufladen“ (zweite Meldung beim Auslösen) |
 | `Widget.kt` | Startbildschirm-Widget (RemoteViews) |
 | `Zeus.kt` | ZEUS starten, Auswahl-Dialog (Startpunkt der App) |

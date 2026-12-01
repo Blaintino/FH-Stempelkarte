@@ -88,6 +88,7 @@ object Scheduler {
         }
 
         planVary(ctx, store, am)
+        runCatching { LeaveWatch.plan(ctx) }
 
         val currentEnd = if (valid) TimeWindow.currentEnd(now, cfg) else null
         val detect = currentEnd != null &&

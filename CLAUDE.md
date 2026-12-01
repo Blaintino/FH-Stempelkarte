@@ -39,8 +39,10 @@ mit `zeus`/`isgus` stehen oben) – nicht raten und nicht fest eintragen.
 - Auslösen nur über `Stempel.maybeTrigger` → `StateLogic.shouldTrigger`: im Fenster, aus
   `NEUTRAL`, höchstens einmal am Tag. „Test auslösen“ umgeht Fenster und Tagessperre und
   setzt `lastTriggerDay` nicht.
-- **Keine Erinnerung zum Abmelden/Gehen** (ausdrücklicher Wunsch: der grüne Hintergrund ist
-  die Erinnerung). `EINGELOGGT` bleibt über Nacht; dann wird morgens nichts ausgelöst.
+- Ursprünglich **keine Erinnerung zum Abmelden/Gehen** (der grüne Hintergrund ist die
+  Erinnerung). Seit 2026-12-01 **zum Ausprobieren** die abschaltbare Ausloggen-Erinnerung
+  beim Verlassen des Einlogg-Orts (siehe unten) – keine weiteren Abmelde-Meldungen ohne Nachfrage.
+  `EINGELOGGT` bleibt über Nacht; dann wird morgens nichts ausgelöst.
 - `Scheduler.planAll` ist idempotent und wird bei jedem Alarm, Boot/Update/Zeitänderung und
   App-Start aufgerufen. Fensterbeginn mit `setAlarmClock` (Fallback ohne Exakt-Berechtigung),
   Ende mit `setExactAndAllowWhileIdle` (kein zweites Wecker-Symbol).
@@ -116,6 +118,17 @@ mit `zeus`/`isgus` stehen oben) – nicht raten und nicht fest eintragen.
   Abschaltbar (`Config.varyIn`). Nicht gewünscht: Wechsel bei jedem Entsperren
   (bräuchte Vordergrund-Dienst mit Dauer-Meldung), Steigerung im Tagesverlauf, Abwechslung beim
   roten „Nicht eingeloggt“. Auf dem Gerät noch nicht getestet.
+- **Ausloggen-Erinnerung (Wunsch des Nutzers, 2026-12-01, zum Ausprobieren)**: `LeaveWatch.kt`
+  (+ reine Regeln `LeaveLogic.kt`, `LeaveLogicTest`). Beim echten Wechsel nach `EINGELOGGT`
+  (`setState` → `onLogin`, vor `planAll`) wird der Ort gemerkt – auch im Homeoffice (Wunsch
+  des Nutzers): frischer Standort (≤ 2 Min, ±300 m), sonst die erste brauchbare angeforderte
+  Messung. **Kein** Rückfall auf den FH-Standort (zuhause eingeloggt wäre man sonst sofort weg). Radius = FH-Radius (mind. 150 m) + Ungenauigkeit des Mittelpunkts. Geofence
+  (`addProximityAlert`, nur neu angemeldet bei neuem Mittelpunkt/Systemstart, `Store.leaveProxKey`)
+  plus ungenauer Prüf-Alarm alle 15 Min (`LeaveWatch.ACTION_POLL`), beide über `LeaveReceiver`;
+  Geofence-„verlassen“ wird mit einer Messung bestätigt. Weg nur, wenn `Entfernung − Genauigkeit >
+  Radius` (`LeaveLogic.isAway`). **Eine** Meldung pro Sitzung (Kanal `ausloggen`, ID 3, Antippen →
+  Auswahl), danach ruht alles; Ausloggen entfernt sie. `LeaveWatch.plan` aus `planAll`,
+  abschaltbar (`Config.leaveOn`). Auf dem Gerät noch nicht getestet.
 - Prüfliste (`Reliability.kt`): neue Voraussetzungen dort ergänzen.
 - **Akzentfarbe im Kartei Launcher (Wunsch des Nutzers, 2026-11-12, umgesetzt)**: die Stempelkarte
   nutzt die *offene* Schnittstelle des eigenen Launchers (`Blaintino/Launcher`, `SCHNITTSTELLE.md`
