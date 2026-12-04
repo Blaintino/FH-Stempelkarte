@@ -101,6 +101,7 @@ gleichnamigen Secrets (`ANDROID_KEYSTORE_BASE64` statt Pfad). Derselbe Schlüsse
 | `Detector.kt` | Geofence, Standort-Updates, WLAN-Callback, SSID lesen |
 | `Receivers.kt` | Fenster-, Erkennungs- und Boot-Receiver |
 | `Wallpapers.kt` | Hintergrund setzen, Bilder erzeugen/importieren |
+| `EventLog.kt` | Protokoll und Auslöse-Protokoll (Prüfliste) |
 | `Notifier.kt` | Meldung „Einstempeln nicht vergessen“ |
 | `LeaveWatch.kt`, `LeaveLogic.kt` | Ausloggen-Erinnerung beim Verlassen des Einlogg-Orts (Regeln rein, getestet) |
 | `Transponder.kt` | Erinnerung „Transponder aufladen“ (zweite Meldung beim Auslösen) |
