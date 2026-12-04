@@ -129,6 +129,13 @@ mit `zeus`/`isgus` stehen oben) – nicht raten und nicht fest eintragen.
   Radius` (`LeaveLogic.isAway`). **Eine** Meldung pro Sitzung (Kanal `ausloggen`, ID 3, Antippen →
   Auswahl), danach ruht alles; Ausloggen entfernt sie. `LeaveWatch.plan` aus `planAll`,
   abschaltbar (`Config.leaveOn`). Auf dem Gerät noch nicht getestet.
+- **Auslöse-Protokoll (Wunsch des Nutzers, 2026-12-04)**: zweimal Fehlauslösung unterwegs (Bahn,
+  einige hundert Meter von der FH, Verdacht: fremdes eduroam). `Stempel.maybeTrigger` schreibt nach
+  „AUSGELÖST“ eine Momentaufnahme (`Detector.snapshot`: SSID, BSSID, Signal, Frequenz; letzter
+  Standort ≤ 30 Min mit Alter, Genauigkeit, Entfernung zur FH) ins Protokoll und in die eigene
+  Datei `TriggerLog` (`files/ausloesungen.txt`, 100 Einträge, Karte „Auslösungen“ in der Prüfliste).
+  Passende WLAN-Meldungen loggen dieselben Details auch ohne Auslösen. Abhilfe (z. B. WLAN nur mit
+  Standort-Plausibilität oder BSSID-Liste) erst nach Auswertung.
 - Prüfliste (`Reliability.kt`): neue Voraussetzungen dort ergänzen.
 - **Akzentfarbe im Kartei Launcher (Wunsch des Nutzers, 2026-11-12, umgesetzt)**: die Stempelkarte
   nutzt die *offene* Schnittstelle des eigenen Launchers (`Blaintino/Launcher`, `SCHNITTSTELLE.md`

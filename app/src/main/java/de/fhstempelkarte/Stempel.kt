@@ -60,6 +60,10 @@ object Stempel {
         store.lastTriggerDay = now.toLocalDate()
         store.lastTriggerInfo = "${now.format(INFO_FORMAT)} · $reason"
         EventLog.add(ctx, "AUSGELÖST: $reason")
+        // Momentaufnahme, um Fehlauslösungen (z. B. fremdes eduroam unterwegs) zu finden.
+        val snap = runCatching { Detector.snapshot(ctx) }.getOrElse { "Momentaufnahme FEHLER ${it.javaClass.simpleName}" }
+        EventLog.add(ctx, "  Auslöser-Details: $snap")
+        TriggerLog.add(ctx, "$reason · $snap")
         setState(ctx, StempelState.NICHT_EINGELOGGT)
         Transponder.showIfOn(ctx)
         return true

@@ -62,6 +62,11 @@ class DetectReceiver : BroadcastReceiver() {
                 val net = IntentCompat.getParcelableExtra(intent, ConnectivityManager.EXTRA_NETWORK, Network::class.java)
                 val ssid = Detector.currentSsid(ctx, net)
                 EventLog.add(ctx, "WLAN-Meldung: " + (ssid?.let { "„$it“" } ?: "Name NICHT lesbar"))
+                val cfg0 = Store(ctx).config
+                if (cfg0.wifiActive && Ssid.matches(ssid, cfg0.ssids)) {
+                    // Passendes WLAN: Details auch ohne Auslösen (z. B. schon eingeloggt) festhalten.
+                    EventLog.add(ctx, "  WLAN-Details: ${runCatching { Detector.snapshot(ctx, net) }.getOrDefault("?")}")
+                }
                 val cfg = Store(ctx).config
                 if (cfg.wifiActive && Ssid.matches(ssid, cfg.ssids)) Stempel.maybeTrigger(ctx, "WLAN $ssid")
             }

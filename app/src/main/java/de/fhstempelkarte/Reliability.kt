@@ -251,7 +251,19 @@ fun ReliabilityScreen(tick: Int, onBack: () -> Unit, contentPadding: PaddingValu
                     }
                 }
             }
-            item { LogCard(tick + permTick) }
+            item {
+                LogCard(
+                    tick + permTick, TriggerLog, "Auslösungen",
+                    "Jede Einloggen-Erinnerung mit Auslöser, WLAN (BSSID = Kennung des Zugangspunkts), " +
+                        "Standort und Entfernung zur FH. Zum Finden von Fehlauslösungen; bleibt länger erhalten.",
+                )
+            }
+            item {
+                LogCard(
+                    tick + permTick, EventLog, "Protokoll",
+                    "Was im Hintergrund passiert ist: Alarme, WLAN- und Standort-Meldungen, Auslösen.",
+                )
+            }
             items(checks, key = { it.title }) { c ->
                 CheckCard(c) { perms -> permission.launch(perms) }
             }
@@ -288,19 +300,16 @@ private fun CheckCard(c: Check, request: (Array<String>) -> Unit) {
 
 /** Hintergrund-Protokoll (neueste zuerst), zum Kopieren für die Fehlersuche. */
 @Composable
-private fun LogCard(tick: Int) {
+private fun LogCard(tick: Int, log: LogFile, title: String, hint: String) {
     val ctx = LocalContext.current
     var cleared by remember { mutableIntStateOf(0) }
     val version by Store.version.collectAsState()
-    val lines = remember(tick, cleared, version) { EventLog.read(ctx) }
+    val lines = remember(tick, cleared, version) { log.read(ctx) }
     var expanded by remember { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Protokoll", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Was im Hintergrund passiert ist: Alarme, WLAN- und Standort-Meldungen, Auslösen.",
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(hint, style = MaterialTheme.typography.bodySmall)
             if (lines.isEmpty()) Text("Noch leer.")
             (if (expanded) lines else lines.take(15)).forEach {
                 Text(it, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
@@ -311,10 +320,10 @@ private fun LogCard(tick: Int) {
                 }
                 TextButton(onClick = {
                     val cm = ctx.getSystemService(ClipboardManager::class.java)
-                    cm.setPrimaryClip(ClipData.newPlainText("Protokoll", lines.joinToString("\n")))
-                    Toast.makeText(ctx, "Protokoll kopiert", Toast.LENGTH_SHORT).show()
+                    cm.setPrimaryClip(ClipData.newPlainText(title, lines.joinToString("\n")))
+                    Toast.makeText(ctx, "$title kopiert", Toast.LENGTH_SHORT).show()
                 }) { Text("Kopieren") }
-                TextButton(onClick = { EventLog.clear(ctx); cleared++ }) { Text("Leeren") }
+                TextButton(onClick = { log.clear(ctx); cleared++ }) { Text("Leeren") }
             }
         }
     }

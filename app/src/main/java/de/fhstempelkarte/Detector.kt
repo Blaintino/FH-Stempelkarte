@@ -165,6 +165,51 @@ object Detector {
     }
 
     /**
+     * Momentaufnahme fürs Auslöse-Protokoll ([TriggerLog]): verbundenes WLAN mit BSSID (Kennung des
+     * Zugangspunkts – eduroam gibt es an vielen Orten), Signal und Frequenz; letzter bekannter
+     * Standort mit Alter, Genauigkeit und Entfernung zur FH.
+     */
+    @Suppress("DEPRECATION")
+    @SuppressLint("MissingPermission")
+    fun snapshot(ctx: Context, network: Network? = null): String {
+        val cfg = Store(ctx).config
+        val wifi = run {
+            val ssid = currentSsid(ctx, network)
+            if (ssid == null && !wifiConnected(ctx)) return@run "kein WLAN"
+            val info = wifiInfo(ctx, network)
+            val bssid = info?.bssid?.takeIf { it != "02:00:00:00:00:00" } ?: "BSSID ?"
+            val rssi = info?.rssi?.takeIf { it in -127..0 }?.let { ", $it dBm" } ?: ""
+            val freq = info?.frequency?.takeIf { it > 0 }?.let { ", $it MHz" } ?: ""
+            "WLAN „${ssid ?: "?"}“ $bssid$rssi$freq"
+        }
+        val loc = lastFreshLocation(ctx, maxAgeMs = 30 * 60_000L)
+        val place = if (loc == null) {
+            "kein Standort (≤ 30 Min)"
+        } else {
+            val age = ((System.currentTimeMillis() - loc.time) / 1000).coerceAtLeast(0)
+            val fh = if (cfg.hasLocation) ", ${distanceTo(cfg, loc)} m von der FH" else ""
+            "Standort %.5f, %.5f ±%d m (vor %d s, %s)%s".format(
+                java.util.Locale.ROOT, loc.latitude, loc.longitude, loc.accuracy.toInt(), age, loc.provider, fh,
+            )
+        }
+        return "$wifi; $place"
+    }
+
+    /** WifiInfo mit lesbarer BSSID: erst aus den Netzwerk-Fähigkeiten, sonst über den WifiManager. */
+    @Suppress("DEPRECATION")
+    private fun wifiInfo(ctx: Context, network: Network?): WifiInfo? {
+        val cm = ctx.getSystemService(ConnectivityManager::class.java)
+        if (Build.VERSION.SDK_INT >= 29) {
+            for (n in listOfNotNull(network, cm.activeNetwork)) {
+                val info = cm.getNetworkCapabilities(n)?.transportInfo as? WifiInfo ?: continue
+                if (info.bssid != null && info.bssid != "02:00:00:00:00:00") return info
+            }
+        }
+        val wm = ctx.applicationContext.getSystemService(WifiManager::class.java) ?: return null
+        return runCatching { wm.connectionInfo }.getOrNull()
+    }
+
+    /**
      * Aktuelle SSID oder null. Ab Android 12 schwärzt `getNetworkCapabilities` die SSID oft
      * („<unknown ssid>“), dann über den (veralteten) `WifiManager` – braucht Standort-Recht.
      */
